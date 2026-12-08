@@ -22,17 +22,21 @@ An attacker can ship a working local LLM with an executable hidden past the fina
 
 ```mermaid
 flowchart LR
-  A["Upstream Hub<br/>repo@commit"] --> G1["Gate 1<br/>Pin + Mirror"]
-  G1 --> G2["Gate 2<br/>model_intake.py<br/>Structure & Tail"]
-  G2 --> G3["Gate 3<br/>template_diff.py<br/>Sandboxed Jinja Diff"]
-  G3 --> M[("Approved Manifest<br/>SHA-256 + Template")]
-  M --> G4["Gate 4<br/>Read-only Store<br/>Approved Template"]
-  G4 --> G5["Gate 5<br/>agent_guard.py + KQL<br/>Fleet Watch"]
+    A[Upstream Hub<br>pinned commit] --> G1[Gate 1<br>Pin and Mirror]
+    G1 --> G2[Gate 2<br>model_intake.py<br>Structure and Tail]
+    G2 --> G3[Gate 3<br>template_diff.py<br>Sandboxed Jinja Diff]
+    G3 --> M[Approved Manifest<br>SHA-256 and Template]
+    M --> G4[Gate 4<br>Read-only Store<br>Approved Template]
+    G4 --> G5[Gate 5<br>agent_guard.py and KQL<br>Fleet Watch]
 
-  style G2 fill:#0b132b,stroke:#00c2d1,stroke-width:2px,color:#ffffff
-  style G3 fill:#1a1333,stroke:#a88bff,stroke-width:2px,color:#ffffff
-  style M fill:#0c2414,stroke:#2ea043,stroke-width:2px,color:#ffffff
-  style G5 fill:#2b0b18,stroke:#ff2bd6,stroke-width:2px,color:#ffffff
+    classDef gate2 fill:#0b132b,stroke:#00c2d1,stroke-width:2px,color:#ffffff
+    classDef gate3 fill:#1a1333,stroke:#a88bff,stroke-width:2px,color:#ffffff
+    classDef manifest fill:#0c2414,stroke:#2ea043,stroke-width:2px,color:#ffffff
+    classDef gate5 fill:#2b0b18,stroke:#ff2bd6,stroke-width:2px,color:#ffffff
+    class G2 gate2
+    class G3 gate3
+    class M manifest
+    class G5 gate5
 ```
 
 Two rules connect all five gates:
