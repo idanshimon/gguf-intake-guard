@@ -18,7 +18,7 @@
 </p>
 
 <p align="center">
-  <a href="https://idanshimon.github.io/gguf-model-malware/"><img src="https://img.shields.io/badge/📖_READ_THE_ARTICLE-The_model_was_the_malware_→-ff2bd6?style=for-the-badge&labelColor=05060f" alt="Read the article: The model was the malware" height="40"></a>
+  <a href="https://idanshimon.github.io/gguf-model-malware/"><img src="https://img.shields.io/badge/📖_READ_THE_ARTICLE-The_model_was_the_malware_→-ff2bd6?style=for-the-badge&labelColor=1b2150" alt="Read the article: The model was the malware" height="40"></a>
 </p>
 
 <p align="center">
