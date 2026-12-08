@@ -1,61 +1,35 @@
-# gguf-intake-guard
+<p align="center">
+  <img src="assets/banner.png" alt="gguf-intake-guard — check a local model before you load it" width="100%">
+</p>
 
-[![CI](https://github.com/idanshimon/gguf-intake-guard/actions/workflows/ci.yml/badge.svg)](https://github.com/idanshimon/gguf-intake-guard/actions/workflows/ci.yml)
-[![Python 3 stdlib](https://img.shields.io/badge/Gate%202-Python%203%20stdlib%20only-00c2d1)](gates/model_intake.py)
-[![Tests](https://img.shields.io/badge/tests-49%20offline%20fixtures-2ea043)](tests/)
-[![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
-[![Read the teardown](https://img.shields.io/badge/Beyond%20AI-Interactive%20Teardown-ff2bd6)](https://idanshimon.github.io/gguf-model-malware/)
+<p align="center">
+  <a href="https://github.com/idanshimon/gguf-intake-guard/actions/workflows/ci.yml"><img src="https://github.com/idanshimon/gguf-intake-guard/actions/workflows/ci.yml/badge.svg" alt="CI"></a>
+  <img src="https://img.shields.io/badge/python-3-00f0ff?logo=python&logoColor=white" alt="Python 3">
+  <img src="https://img.shields.io/badge/dependencies-zero-b6ff3b" alt="zero dependencies">
+  <img src="https://img.shields.io/badge/runs-offline-ff2bd6" alt="offline">
+  <a href="LICENSE"><img src="https://img.shields.io/badge/license-MIT-blue" alt="MIT"></a>
+</p>
 
-**Offline, zero-dependency intake checks for `.gguf` model files** — stops appended trailing payloads, nonzero alignment gaps, overlapping tensor ranges, and poisoned `tokenizer.chat_template` payloads before a model ever reaches a developer laptop or agent runtime.
+<h3 align="center">Your local LLM answers the question.<br>And, at the top, runs a hidden trojan. 🧨</h3>
 
-> **Read the full interactive teardown on Beyond AI:**
-> **[The model was the malware: inside the Mir2k / ollie GGUF campaign](https://idanshimon.github.io/gguf-model-malware/)**
-> Includes a 4-scenario live attack simulator, animated GGUF byte map, implant defect breakdown, and SOC hunt guide.
+<p align="center">
+  <b>gguf-intake-guard</b> checks a <code>.gguf</code> model file <i>before</i> it reaches a laptop or an agent.<br>
+  No inference. No template rendering. No dependencies. No internet.
+</p>
 
----
-
-## The blind spot in 10 seconds
-
-GGUF is a static data format — loading it runs no code. Runtimes only read the byte ranges referenced by tensor descriptors and silently ignore anything appended after the final tensor. Meanwhile, chat UIs hide the embedded `tokenizer.chat_template` from the user.
-
-An attacker can ship a working local LLM with an executable hidden past the final tensor, wait days, and edit one metadata field (`tokenizer.chat_template`) so every reply prepends a shell command that carves the tail out of the `.gguf` and runs it.
-
-```mermaid
-flowchart TB
-    subgraph Intake["Pre-download Intake"]
-        direction LR
-        A[Upstream Hub<br>pinned commit] --> G1[Gate 1<br>Pin and Mirror]
-        G1 --> G2[Gate 2<br>model_intake.py<br>Structure and Tail]
-        G2 --> G3[Gate 3<br>template_diff.py<br>Sandboxed Jinja Diff]
-    end
-
-    subgraph Enforce["Runtime and Fleet Enforcement"]
-        direction LR
-        M[Approved Manifest<br>SHA-256 and Template] --> G4[Gate 4<br>Read-only Store<br>Approved Template]
-        G4 --> G5[Gate 5<br>agent_guard.py and KQL<br>Fleet Watch]
-    end
-
-    Intake --> Enforce
-
-    classDef gate2 fill:#0b132b,stroke:#00c2d1,stroke-width:2px,color:#ffffff
-    classDef gate3 fill:#1a1333,stroke:#a88bff,stroke-width:2px,color:#ffffff
-    classDef manifest fill:#0c2414,stroke:#2ea043,stroke-width:2px,color:#ffffff
-    classDef gate5 fill:#2b0b18,stroke:#ff2bd6,stroke-width:2px,color:#ffffff
-    class G2 gate2
-    class G3 gate3
-    class M manifest
-    class G5 gate5
-```
-
-Two rules connect all five gates:
-1. **Approve exact file bytes, not a repository name.** Same repo name + new revision = new artifact = new review.
-2. **Load the chat template from the approval record, not from the `.gguf` file.** Ignore the embedded template at runtime.
+<p align="center">
+  <a href="#-try-it-in-10-seconds">Try it</a> ·
+  <a href="#-the-attack-in-30-seconds">The attack</a> ·
+  <a href="#%EF%B8%8F-whats-in-the-box">What's inside</a> ·
+  <a href="#-use-it">Use it</a> ·
+  <a href="https://idanshimon.github.io/gguf-model-malware/">Interactive teardown ↗</a>
+</p>
 
 ---
 
-## Try it in 10 seconds (no models, no malware)
+## ⚡ Try it in 10 seconds
 
-Clone and run the offline synthetic demo — it builds four tiny `.gguf` files in a temporary directory (`clean`, `appended-tail`, `poisoned-template`, `overlapping-tensors`) and exercises both Gate 2 and the agent pre-exec guard:
+No models, no malware. The demo builds four tiny synthetic `.gguf` files and scans them.
 
 ```bash
 git clone https://github.com/idanshimon/gguf-intake-guard.git
@@ -63,77 +37,75 @@ cd gguf-intake-guard
 python3 examples/demo.py
 ```
 
-```text
-=== Gate 2: Static GGUF Intake Demo (synthetic benign bytes) ===
-
-  clean.gguf                 status=PASS   exit=0  findings=none
-  appended-tail.gguf         status=REVIEW exit=1  findings=trailing_bytes
-  poisoned-template.gguf     status=REVIEW exit=1  findings=suspicious_template
-  overlapping-tensors.gguf   status=BLOCK  exit=2  findings=range_violation
-
-=== Agent Pre-Exec Guard Demo ===
-
-  benign       exit=0  ALLOW
-  tail-carve   exit=2  BLOCK: model-file-reference, in-memory-decode-or-seek, temp-drop-and-exec
-```
+<p align="center"><img src="assets/demo.svg" alt="Demo output: clean PASS, appended-tail REVIEW, poisoned-template REVIEW, overlapping-tensors BLOCK; agent guard ALLOW benign, BLOCK tail-carve" width="820"></p>
 
 ---
 
-## What is inside
+## 🧨 The attack in 30 seconds
 
-| Component | Gate | Purpose | Dependencies |
-|---|---|---|---|
-| [`gates/model_intake.py`](gates/model_intake.py) | **Gate 2** | Bounded, offline GGUF v2/v3 static intake scanner (exact GGML block sizes, trailing bytes, nonzero padding, overlaps, template heuristics, optional `--sha256`) | Python 3 stdlib only |
-| [`gates/template_diff.py`](gates/template_diff.py) | **Gate 3** | Sandboxed Jinja2 chat-template diff across a 4-scenario suite (plain, system prompt, multi-turn, **shell tool offered**) | `jinja2` |
-| [`gates/agent_guard.py`](gates/agent_guard.py) | **Runtime** | Pre-execution shell filter blocking GGUF tail-carving, encoded PowerShell, download cradles, and temp-drop execution | Python 3 stdlib only |
-| [`hunts/defender_gguf_hunt.kql`](hunts/defender_gguf_hunt.kql) | **Gate 5** | Microsoft Defender XDR KQL hunting query for PowerShell reading `.gguf` files or dropping `.exe` into `%TEMP%` | Defender XDR |
-| [`docs/five-intake-gates.md`](docs/five-intake-gates.md) | **Spec** | Full 5-gate architecture reference & ownership model | — |
-| [`examples/demo.py`](examples/demo.py) | **Demo** | 10-second offline synthetic playground | Python 3 stdlib only |
-| [`tests/`](tests/) | **Tests** | 49 real-byte offline tests (including 1 GiB sparse-gap memory bounds and growing-file detection) | Python 3 stdlib (+ `jinja2` for Gate 3) |
+In November 2026, working local models appeared on Hugging Face under names copied from real releases. [Malspark](https://malspark.com/blog/malicious-gguf-models-hugging-face) found what was inside:
+
+| | Step | Why nobody noticed |
+|:-:|---|---|
+| 🧠 | A real model that answers well | It *is* a real model |
+| 🧱 | An 11 MB Windows RAT appended **after the last tensor** | Runtimes never read those bytes |
+| ⏳ | Two to four days of waiting | Early checks of the template were clean |
+| 📜 | One metadata field changed: `tokenizer.chat_template` | The user never sees the template |
+| 💥 | Every reply now starts with a PowerShell line that carves the tail out of the `.gguf` and runs it | It looks like part of a helpful answer |
+
+<p align="center"><img src="assets/attack.png" alt="What the user sees vs. what the model receives — a safe, defanged simulation" width="560"></p>
+
+No code runs when a GGUF loads. The template did exactly what templates are allowed to do. **This is prompt injection shipped inside the model file.**
 
 ---
 
-## Usage & interactive examples
+## 🛡️ What's in the box
 
-### Gate 2 — Static GGUF structural intake
+| | Tool | Catches | Needs |
+|:-:|---|---|---|
+| 🔬 | [`gates/model_intake.py`](gates/model_intake.py) | Bytes after the last tensor, non-zero padding, overlapping tensors, suspicious templates, SHA-256 mismatch | stdlib only |
+| 🧪 | [`gates/template_diff.py`](gates/template_diff.py) | Hidden instructions — including ones that appear **only when a shell tool is offered** | `jinja2` (sandboxed) |
+| 🚧 | [`gates/agent_guard.py`](gates/agent_guard.py) | An agent about to run a model-suggested command that carves a model file, decodes a payload, or drops to `%TEMP%` | stdlib only |
+| 🔎 | [`hunts/defender_gguf_hunt.kql`](hunts/defender_gguf_hunt.kql) | PowerShell touching `.gguf` files and dropping executables, in Defender XDR | Defender XDR |
 
-```bash
-# Structural check only (fast — never reads weight bytes)
-python3 gates/model_intake.py /path/to/model.gguf --json
+Two rules hold it all together:
 
-# Full-file SHA-256 verification against your approved manifest
-python3 gates/model_intake.py /path/to/model.gguf --json --sha256 <64-hex-sha256>
-```
+> **1. Approve exact file bytes, not a repository name.**<br>
+> **2. Load the chat template from your approval record, not from the file.**
 
-<details>
-<summary><b>Click to inspect exit codes & CI behavior</b></summary>
+---
 
-| Exit code | `scan_status` | Meaning | Recommended CI action |
-|---:|---|---|---|
-| `0` | `pass` | Static packaging checks passed (does **not** prove weights are backdoor-free) | Continue to Gate 3 template review |
-| `1` | `review` | Trailing bytes, nonzero padding, unusual gap, suspicious template tokens, or budget cap hit | Hold for two-person security review |
-| `2` | `block` | Confirmed SHA-256 mismatch, overlapping tensors, or out-of-file tensor extent | Hard fail; reject artifact |
-| `3` | `error` | Malformed/unsupported GGUF, symlink, unknown dtype, or file mutated during scan | Hard fail closed |
+## 🚀 Use it
 
-</details>
-
-<details>
-<summary><b>Click to inspect Gate 3 (how conditional tool-calling templates get caught)</b></summary>
-
-Static grep misses instructions assembled from fragments or hidden behind `{% if tools %}` branches. `gates/template_diff.py` renders both the approved baseline and candidate templates in a `jinja2.sandbox.SandboxedEnvironment` (no inference) across 4 conversations — including one where a shell tool is offered:
+**Scan a model** (fast — never reads the weights):
 
 ```bash
-python3 gates/template_diff.py approved_baseline.jinja candidate.jinja
+python3 gates/model_intake.py model.gguf --json
 ```
 
-If the candidate injects a system directive only when `tools` is non-empty, scenarios 1–3 stay identical and scenario 4 (`with_shell_tool`) prints a unified diff and exits `1`.
+**Pin it** to the exact bytes you approved:
 
-</details>
+```bash
+python3 gates/model_intake.py model.gguf --json --sha256 <expected-sha256>
+```
+
+**Diff a chat template** against the publisher's original:
+
+```bash
+python3 gates/template_diff.py approved.jinja candidate.jinja
+```
+
+| Exit | Verdict | What to do |
+|:-:|---|---|
+| `0` | 🟢 `pass` | Continue to template review |
+| `1` | 🟡 `review` | Hold for two-person review |
+| `2` | 🔴 `block` | Reject the file |
+| `3` | ⚫ `error` | Fail closed |
+
+Drop it into CI and let the exit code do the gating.
 
 <details>
-<summary><b>Click to preview the Defender XDR KQL hunt</b></summary>
-
-Full query in [`hunts/defender_gguf_hunt.kql`](hunts/defender_gguf_hunt.kql):
+<summary><b>🔎 Peek at the Defender XDR hunt</b></summary>
 
 ```kql
 DeviceProcessEvents
@@ -144,34 +116,47 @@ DeviceProcessEvents
 | project Timestamp, DeviceName, AccountName, InitiatingProcessFileName, FileName, ProcessCommandLine
 ```
 
+Full query: [`hunts/defender_gguf_hunt.kql`](hunts/defender_gguf_hunt.kql)
 </details>
 
-### Run the full test suite
+<details>
+<summary><b>🧱 The five intake gates</b></summary>
+
+| Gate | When | Stops |
+|:-:|---|---|
+| 1 · Pin + mirror | Before download | A new revision sneaking in under the same name |
+| 2 · Structure | Intake | A payload hidden in bytes the runtime never reads |
+| 3 · Template | Intake | Hidden instructions |
+| 4 · Load check | Runtime | Anything that skipped gates 1–3 |
+| 5 · Fleet watch | Always | Stale approvals and unvetted copies |
+
+Full design: [`docs/five-intake-gates.md`](docs/five-intake-gates.md)
+</details>
+
+<details>
+<summary><b>🧪 Run the tests</b></summary>
 
 ```bash
 python3 -m unittest discover -s tests -v
 ```
+</details>
 
 ---
 
-## Scope & honest limits
+## ⚠️ Honest limits
 
-- A `pass` from `gates/model_intake.py` covers **static packaging structure only**. It does **not** detect weight-level backdoors, zero-scale covert channels, polyglots hidden inside tensor weights, or obfuscated prompt injection that avoids heuristic patterns.
-- `model_intake.py` never imports ML runtimes, never renders Jinja templates, and never reads tensor weight bytes unless `--sha256` is explicitly requested.
-- Every test fixture and demo in this repo uses synthetic benign bytes — no real malware samples are included.
+- A `pass` means the **file structure** checks out. It does not prove the weights are free of backdoors.
+- Nothing here runs a model, renders a template outside a sandbox, or reads weights unless you pass `--sha256`.
+- Every fixture and demo uses **synthetic, harmless bytes**. No real malware is included.
 
----
+## 📚 Sources
 
-## Sources & citations
-
-- **Companion teardown (interactive):** Idan Shimon, [*The model was the malware: inside the Mir2k / ollie GGUF campaign*](https://idanshimon.github.io/gguf-model-malware/), Beyond AI (2026-12-07).
-- **Primary campaign report:** Malspark, [*GGUF LLM Models with Hidden Malware on Hugging Face Reached 2400+ Victims*](https://malspark.com/blog/malicious-gguf-models-hugging-face) (note: download counts span five repositories across two campaigns and are not confirmed infection counts).
-- **GGUF format & quantization block sizes:** GGML specification and C type definitions, pinned to [`ggml-org/ggml@4b326040`](https://github.com/ggml-org/ggml/blob/4b326040f9303c302abf1ab9703261be2286b167/docs/gguf.md) ([`src/ggml.c`](https://github.com/ggml-org/ggml/blob/4b326040f9303c302abf1ab9703261be2286b167/src/ggml.c), [`src/ggml-common.h`](https://github.com/ggml-org/ggml/blob/4b326040f9303c302abf1ab9703261be2286b167/src/ggml-common.h)).
-- **Related template-renderer advisory:** [`GHSA-56xg-wfcc-g829`](https://github.com/abetlen/llama-cpp-python/security/advisories/GHSA-56xg-wfcc-g829) (`llama-cpp-python` unsandboxed Jinja2 SSTI).
-- **Threat frameworks:** [MITRE ATLAS](https://atlas.mitre.org/) (`AML.T0010` — ML Supply Chain Compromise) · OWASP Top 10 for LLM Applications [`LLM03:2025` — Supply Chain](https://genai.owasp.org/llmrisk/llm032025-supply-chain/).
+- Malspark — [GGUF LLM Models with Hidden Malware on Hugging Face](https://malspark.com/blog/malicious-gguf-models-hugging-face) (2,428 downloads across five repos — downloads, not confirmed infections)
+- [GGUF specification](https://github.com/ggml-org/ggml/blob/4b326040f9303c302abf1ab9703261be2286b167/docs/gguf.md) (pinned commit)
+- [GHSA-56xg-wfcc-g829](https://github.com/abetlen/llama-cpp-python/security/advisories/GHSA-56xg-wfcc-g829) — a separate, related template-renderer bug
+- [MITRE ATLAS](https://atlas.mitre.org/) `AML.T0010` · OWASP [`LLM03:2025`](https://genai.owasp.org/llmrisk/llm032025-supply-chain/)
+- Interactive teardown — [The model was the malware](https://idanshimon.github.io/gguf-model-malware/)
 
 ---
 
-## License
-
-MIT — see [LICENSE](LICENSE). Built by [Idan Shimon](https://idanshimon.github.io/).
+<p align="center">MIT · built by <a href="https://idanshimon.github.io/">Idan Shimon</a> · if this kept a bad model off your laptop, leave a ⭐</p>
