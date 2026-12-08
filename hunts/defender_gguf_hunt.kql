@@ -1,0 +1,20 @@
+// Microsoft Defender XDR hunting query for GGUF tail-carving & temp-drop execution
+// Companion to: https://idanshimon.github.io/gguf-model-malware/
+
+// 1. PowerShell or command shell reading a .gguf file or inflating bytes into TEMP
+DeviceProcessEvents
+| where Timestamp > ago(14d)
+| where FileName in~ ("powershell.exe", "pwsh.exe", "cmd.exe")
+| where ProcessCommandLine has_any (".gguf", "DeflateStream", "Seek(", "FromBase64")
+    and ProcessCommandLine has_any ("Start-Process", ".exe", "TEMP", "AppData")
+| project Timestamp, DeviceName, AccountName, InitiatingProcessFileName, FileName, ProcessCommandLine
+
+// 2. Executable written into %TEMP% by PowerShell shortly after a GGUF file read
+// (Uncomment to run as a separate query)
+// DeviceFileEvents
+// | where Timestamp > ago(14d)
+// | where ActionType == "FileCreated"
+// | where FolderPath has_any ("\\AppData\\Local\\Temp", "\\Windows\\Temp")
+// | where FileName endswith ".exe"
+// | where InitiatingProcessFileName in~ ("powershell.exe", "pwsh.exe")
+// | project Timestamp, DeviceName, FileName, FolderPath, SHA256, InitiatingProcessCommandLine
