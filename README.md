@@ -156,7 +156,7 @@ python3 -m unittest discover -s tests -v
 - **Primary campaign report:** Malspark, [*GGUF LLM Models with Hidden Malware on Hugging Face Reached 2400+ Victims*](https://malspark.com/blog/malicious-gguf-models-hugging-face) (note: download counts span five repositories across two campaigns and are not confirmed infection counts).
 - **GGUF format & quantization block sizes:** GGML specification and C type definitions, pinned to [`ggml-org/ggml@4b326040`](https://github.com/ggml-org/ggml/blob/4b326040f9303c302abf1ab9703261be2286b167/docs/gguf.md) ([`src/ggml.c`](https://github.com/ggml-org/ggml/blob/4b326040f9303c302abf1ab9703261be2286b167/src/ggml.c), [`src/ggml-common.h`](https://github.com/ggml-org/ggml/blob/4b326040f9303c302abf1ab9703261be2286b167/src/ggml-common.h)).
 - **Related template-renderer advisory:** [`GHSA-56xg-wfcc-g829`](https://github.com/abetlen/llama-cpp-python/security/advisories/GHSA-56xg-wfcc-g829) (`llama-cpp-python` unsandboxed Jinja2 SSTI).
-- **Threat frameworks:** MITRE ATLAS [`AML.T0010` — ML Supply Chain Compromise](https://atlas.mitre.org/techniques/AML.T0010) · OWASP Top 10 for LLM Applications [`LLM03:2025` — Supply Chain](https://genai.owasp.org/llmrisk/llm032025-supply-chain/).
+- **Threat frameworks:** [MITRE ATLAS](https://atlas.mitre.org/) (`AML.T0010` — ML Supply Chain Compromise) · OWASP Top 10 for LLM Applications [`LLM03:2025` — Supply Chain](https://genai.owasp.org/llmrisk/llm032025-supply-chain/).
 
 ---
 
