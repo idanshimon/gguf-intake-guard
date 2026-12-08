@@ -55,6 +55,6 @@
 <text class="num" x="896" y="52" fill="#ff3b5c">05</text>
 <text class="num" x="896" y="68" fill="#8a92c2">THE DROP</text>
 <text class="ttl" x="852" y="114">Shell line on reply</text>
-<text class="sub" x="852" y="138">Carves tail out of runs.</text>
-<text class="sub" x="852" y="156">.gguf,</text>
+<text class="sub" x="852" y="138">Carves .gguf tail</text>
+<text class="sub" x="852" y="156">and executes it.</text>
 </svg>
