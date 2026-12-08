@@ -21,13 +21,21 @@ GGUF is a static data format — loading it runs no code. Runtimes only read the
 An attacker can ship a working local LLM with an executable hidden past the final tensor, wait days, and edit one metadata field (`tokenizer.chat_template`) so every reply prepends a shell command that carves the tail out of the `.gguf` and runs it.
 
 ```mermaid
-flowchart LR
-    A[Upstream Hub<br>pinned commit] --> G1[Gate 1<br>Pin and Mirror]
-    G1 --> G2[Gate 2<br>model_intake.py<br>Structure and Tail]
-    G2 --> G3[Gate 3<br>template_diff.py<br>Sandboxed Jinja Diff]
-    G3 --> M[Approved Manifest<br>SHA-256 and Template]
-    M --> G4[Gate 4<br>Read-only Store<br>Approved Template]
-    G4 --> G5[Gate 5<br>agent_guard.py and KQL<br>Fleet Watch]
+flowchart TB
+    subgraph Intake["Pre-download Intake"]
+        direction LR
+        A[Upstream Hub<br>pinned commit] --> G1[Gate 1<br>Pin and Mirror]
+        G1 --> G2[Gate 2<br>model_intake.py<br>Structure and Tail]
+        G2 --> G3[Gate 3<br>template_diff.py<br>Sandboxed Jinja Diff]
+    end
+
+    subgraph Enforce["Runtime and Fleet Enforcement"]
+        direction LR
+        M[Approved Manifest<br>SHA-256 and Template] --> G4[Gate 4<br>Read-only Store<br>Approved Template]
+        G4 --> G5[Gate 5<br>agent_guard.py and KQL<br>Fleet Watch]
+    end
+
+    G3 --> M
 
     classDef gate2 fill:#0b132b,stroke:#00c2d1,stroke-width:2px,color:#ffffff
     classDef gate3 fill:#1a1333,stroke:#a88bff,stroke-width:2px,color:#ffffff
