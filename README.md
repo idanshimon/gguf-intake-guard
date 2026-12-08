@@ -18,6 +18,14 @@
 </p>
 
 <p align="center">
+  <a href="https://idanshimon.github.io/gguf-model-malware/"><img src="https://img.shields.io/badge/📖_READ_THE_ARTICLE-The_model_was_the_malware_→-ff2bd6?style=for-the-badge&labelColor=05060f" alt="Read the article: The model was the malware" height="40"></a>
+</p>
+
+<p align="center">
+  <sub>Interactive teardown: live attack simulator · animated GGUF byte map · the implant · how to defend</sub>
+</p>
+
+<p align="center">
   <a href="#-try-it-in-10-seconds">Try it</a> ·
   <a href="#-the-attack-in-30-seconds">The attack</a> ·
   <a href="#%EF%B8%8F-whats-in-the-box">What's inside</a> ·
@@ -56,6 +64,8 @@ In November 2026, working local models appeared on Hugging Face under names copi
 <p align="center"><img src="assets/attack.png" alt="What the user sees vs. what the model receives — a safe, defanged simulation" width="560"></p>
 
 No code runs when a GGUF loads. The template did exactly what templates are allowed to do. **This is prompt injection shipped inside the model file.**
+
+> 📖 **Want the full story?** Read [**The model was the malware**](https://idanshimon.github.io/gguf-model-malware/) — type a prompt into the live simulator and watch what the model really receives.
 
 ---
 
