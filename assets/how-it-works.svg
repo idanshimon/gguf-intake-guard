@@ -1,0 +1,60 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1040" height="210" viewBox="0 0 1040 210">
+<style>
+.bg{fill:#070918;stroke:#1e2455;stroke-width:1.5}
+.card{fill:#0c1029;stroke:#232a62;stroke-width:1.2}
+.num{font-family:"JetBrains Mono","SF Mono",Menlo,monospace;font-size:11px;font-weight:700;letter-spacing:1.8px}
+.ttl{font-family:-apple-system,"Inter","Segoe UI",sans-serif;font-size:15px;font-weight:700;fill:#ffffff}
+.sub{font-family:-apple-system,"Inter","Segoe UI",sans-serif;font-size:12px;fill:#9ba4d4}
+.arr{stroke:#3c4688;stroke-width:1.8;fill:none;stroke-linecap:round;stroke-linejoin:round}
+</style>
+<rect class="bg" x="1" y="1" width="1038" height="208" rx="14"/>
+<rect class="card" x="22" y="20" width="182" height="170" rx="11"/>
+<rect x="22" y="20" width="182" height="3" rx="1.5" fill="#00f0ff"/>
+<rect x="36" y="38" width="34" height="34" rx="8" fill="#00f0ff" fill-opacity="0.12" stroke="#00f0ff" stroke-opacity="0.45"/>
+<g transform="translate(43,45) scale(0.83)" fill="none" stroke="#00f0ff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M8 14s1.5 2 4 2 4-2 4-2"/><line x1="9" y1="9" x2="9.01" y2="9"/><line x1="15" y1="9" x2="15.01" y2="9"/></g>
+<text class="num" x="80" y="52" fill="#00f0ff">01</text>
+<text class="num" x="80" y="68" fill="#8a92c2">THE BAIT</text>
+<text class="ttl" x="36" y="114">Working local LLM</text>
+<text class="sub" x="36" y="138">Copied name, answers</text>
+<text class="sub" x="36" y="156">great.</text>
+<path class="arr" d="M208 105 H222 M217 100 L222 105 L217 110"/>
+<rect class="card" x="226" y="20" width="182" height="170" rx="11"/>
+<rect x="226" y="20" width="182" height="3" rx="1.5" fill="#a88bff"/>
+<rect x="240" y="38" width="34" height="34" rx="8" fill="#a88bff" fill-opacity="0.12" stroke="#a88bff" stroke-opacity="0.45"/>
+<g transform="translate(247,45) scale(0.83)" fill="none" stroke="#a88bff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="16" rx="2"/><line x1="15" y1="4" x2="15" y2="20"/><path d="M18 10h.01M18 14h.01"/></g>
+<text class="num" x="284" y="52" fill="#a88bff">02</text>
+<text class="num" x="284" y="68" fill="#8a92c2">THE STASH</text>
+<text class="ttl" x="240" y="114">+11 MB past tensor</text>
+<text class="sub" x="240" y="138">Runtimes never read the</text>
+<text class="sub" x="240" y="156">tail.</text>
+<path class="arr" d="M412 105 H426 M421 100 L426 105 L421 110"/>
+<rect class="card" x="430" y="20" width="182" height="170" rx="11"/>
+<rect x="430" y="20" width="182" height="3" rx="1.5" fill="#ffb020"/>
+<rect x="444" y="38" width="34" height="34" rx="8" fill="#ffb020" fill-opacity="0.12" stroke="#ffb020" stroke-opacity="0.45"/>
+<g transform="translate(451,45) scale(0.83)" fill="none" stroke="#ffb020" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><polyline points="12 7 12 12 15 15"/></g>
+<text class="num" x="488" y="52" fill="#ffb020">03</text>
+<text class="num" x="488" y="68" fill="#8a92c2">THE WAIT</text>
+<text class="ttl" x="444" y="114">2 to 4 quiet days</text>
+<text class="sub" x="444" y="138">Early template scans</text>
+<text class="sub" x="444" y="156">look clean.</text>
+<path class="arr" d="M616 105 H630 M625 100 L630 105 L625 110"/>
+<rect class="card" x="634" y="20" width="182" height="170" rx="11"/>
+<rect x="634" y="20" width="182" height="3" rx="1.5" fill="#ff2bd6"/>
+<rect x="648" y="38" width="34" height="34" rx="8" fill="#ff2bd6" fill-opacity="0.12" stroke="#ff2bd6" stroke-opacity="0.45"/>
+<g transform="translate(655,45) scale(0.83)" fill="none" stroke="#ff2bd6" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"/><path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"/></g>
+<text class="num" x="692" y="52" fill="#ff2bd6">04</text>
+<text class="num" x="692" y="68" fill="#8a92c2">THE SWITCH</text>
+<text class="ttl" x="648" y="114">1 metadata edit</text>
+<text class="sub" x="648" y="138">Chat template adds</text>
+<text class="sub" x="648" y="156">hidden prompt.</text>
+<path class="arr" d="M820 105 H834 M829 100 L834 105 L829 110"/>
+<rect class="card" x="838" y="20" width="182" height="170" rx="11"/>
+<rect x="838" y="20" width="182" height="3" rx="1.5" fill="#ff3b5c"/>
+<rect x="852" y="38" width="34" height="34" rx="8" fill="#ff3b5c" fill-opacity="0.12" stroke="#ff3b5c" stroke-opacity="0.45"/>
+<g transform="translate(859,45) scale(0.83)" fill="none" stroke="#ff3b5c" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="4 17 10 11 4 5"/><line x1="12" y1="19" x2="20" y2="19"/></g>
+<text class="num" x="896" y="52" fill="#ff3b5c">05</text>
+<text class="num" x="896" y="68" fill="#8a92c2">THE DROP</text>
+<text class="ttl" x="852" y="114">Shell line on reply</text>
+<text class="sub" x="852" y="138">Carves tail out of runs.</text>
+<text class="sub" x="852" y="156">.gguf,</text>
+</svg>
