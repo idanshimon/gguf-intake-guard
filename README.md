@@ -35,7 +35,7 @@ flowchart TB
         G4 --> G5[Gate 5<br>agent_guard.py and KQL<br>Fleet Watch]
     end
 
-    G3 --> M
+    Intake --> Enforce
 
     classDef gate2 fill:#0b132b,stroke:#00c2d1,stroke-width:2px,color:#ffffff
     classDef gate3 fill:#1a1333,stroke:#a88bff,stroke-width:2px,color:#ffffff
